@@ -1,0 +1,15 @@
+# Chat 6366-5 en 3D
+
+Guide de montage interactif pour le chat roux en micro-briques, modèle 6366-5, version assise.
+
+Ouvrir le guide : https://loganou974.github.io/chat-6366-5-3d/
+
+- 24 écrans, une couche à la fois, avec les étapes précédentes en transparence
+- Plan vu de dessus et liste des pièces à sortir
+- Progression, trophées, décors, sons et particules
+
+Aucune installation : du HTML et du JavaScript sans dépendance. La progression reste dans le navigateur.
+
+Fichiers : `modele.js` contient les couches, `pieces.js` la découpe en briques, `app.js` l'affichage et la progression, `juice.js` les sons et les particules.
+
+Projet de fan, sans lien avec le fabricant. Garde la notice papier sous la main en cas de doute.
