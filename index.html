@@ -34,9 +34,12 @@ h1{font-size:20px;line-height:1.1;margin:0;font-weight:600}
 #stage{position:relative;overflow:hidden;touch-action:none}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gl{cursor:grab}
+#cadre,#ap.ouvert{position:absolute;top:8px;right:8px;width:clamp(104px,30%,190px);aspect-ratio:1;border-radius:18px}
+#cadre{background:linear-gradient(160deg,#ffffff4d,#ffffff14);border:1.5px solid #ffffff8c;box-shadow:0 8px 24px #0004}
+#ap{position:absolute;top:8px;right:8px;z-index:2}#ap.ouvert{background:none;padding:0}
 #pic{position:absolute;inset:60px 12px 12px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;place-items:center;color:#fff;text-align:center}#pic p{margin:0;font-size:15px}
 #pic img{max-width:100%;max-height:100%;border-radius:12px;display:block}
-.top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;justify-content:center;z-index:2}
+.top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;justify-content:center;z-index:2;pointer-events:none}.top button{pointer-events:auto}@media(max-width:700px){.top{justify-content:flex-start}}
 .side{position:absolute;bottom:10px;left:8px;right:8px;display:grid;grid-template-columns:repeat(6,auto);gap:5px;max-width:520px;margin:auto;z-index:2}
 .side button{font-size:14px;padding:8px 2px;background:#ffffffe8}
 .side button[aria-pressed=true]{background:var(--org)}
@@ -57,10 +60,11 @@ h1{font-size:20px;line-height:1.1;margin:0;font-weight:600}
 #err{position:absolute;inset:80px 24px auto;color:#fff;text-align:center}
 </style>
 <main id="stage">
-<canvas id="gl" aria-label="Modèle 3D de l'étape, à faire tourner au doigt"></canvas><canvas id="plan" hidden aria-label="Plan de la couche vu de dessus"></canvas>
+<canvas id="fond" aria-hidden="true"></canvas><div id="cadre" aria-hidden="true"></div><canvas id="gl" aria-label="Modèle 3D de l'étape, à faire tourner au doigt"></canvas><canvas id="plan" hidden aria-label="Plan de la couche vu de dessus"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas><div id="toast" role="status"></div>
 <div id="pic" hidden><img id="img" alt=""><p>Le dessin d'origine, en cas de doute.</p></div>
 <p id="err" hidden>La 3D ne peut pas s'afficher sur cet appareil. Les onglets Plan et Notice fonctionnent quand même.</p>
+<button id="ap" aria-label="Aperçu du chat fini : afficher ou masquer"></button>
 <div class="top" id="tabs"><button id="t3" aria-pressed="true">3D</button><button id="tp" aria-pressed="false">Plan</button><button id="tn" aria-pressed="false" hidden>Notice</button></div>
 <div class="side" id="ctl"><button id="v0">Départ</button><button id="v1">Dessus</button><button id="v2">Face</button><button id="v3">Dos</button><button id="solo" aria-label="Afficher les étapes précédentes en fantôme" aria-pressed="true">Fantôme</button><button id="play">Rejouer</button></div>
 </main>
@@ -84,8 +88,9 @@ nav button{min-height:52px;font-size:18px}
 <footer><h2 id="tit"></h2><p id="txt"></p><div class="mic"><button id="mic" aria-pressed="false">Brique par brique</button><span id="mk" role="status"></span></div><div id="bul" role="status" hidden></div><ul id="cols" tabindex="0" aria-label="Pièces à sortir pour cette couche"></ul>
 <nav><button id="prev">Retour</button><button id="next">Étape suivante</button></nav></footer>
 <div id="veil" hidden><div id="card" role="dialog" aria-modal="true" aria-label="Trophée gagné" hidden></div><div id="cups" role="dialog" aria-modal="true" aria-label="Trophées et décors" hidden></div></div>
-<script src="juice.js?v=5"></script>
-<script src="pieces.js?v=5"></script>
-<script src="modele.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="rendu.js?v=6"></script>
+<script src="juice.js?v=6"></script>
+<script src="pieces.js?v=6"></script>
+<script src="modele.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body></html>
