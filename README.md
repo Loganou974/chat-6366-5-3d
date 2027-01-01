@@ -4,7 +4,7 @@ Guide de montage interactif en 3D pour modèles en micro-briques.
 
 Premier modèle : le chat roux en micro-briques, modèle 6366-5, version assise.
 
-Ouvrir le guide : https://loganou974.github.io/chat-6366-5-3d/
+Ouvrir le guide : https://loganou974.github.io/epic-brick-solver/
 
 - 24 écrans, une couche à la fois, avec les étapes précédentes en transparence
 - Mode brique par brique : on fait défiler les pièces une à une, ou on lance la lecture
