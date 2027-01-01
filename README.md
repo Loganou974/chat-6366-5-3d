@@ -1,6 +1,8 @@
-# Chat 6366-5 en 3D
+# Epic Brick Solver
 
-Guide de montage interactif pour le chat roux en micro-briques, modèle 6366-5, version assise.
+Guide de montage interactif en 3D pour modèles en micro-briques.
+
+Premier modèle : le chat roux en micro-briques, modèle 6366-5, version assise.
 
 Ouvrir le guide : https://loganou974.github.io/chat-6366-5-3d/
 
