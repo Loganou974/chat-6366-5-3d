@@ -23,7 +23,9 @@ const FOND=[
  [['#0b1038','#2c3480','#150e36','#86f0d4'],[0,0,0,1],[-.02,.4,.35],1],
  [['#240b18','#6e1d1c','#d1481c','#ffae5c'],[0,0,0,0],[.4,.34,1.2],0],
  [['#a17fd6','#cf6fa3','#d98f86','#ffe3f0'],[.1,0,.2,0],[.05,1.7,.5],0],
- [['#5c3a12','#b07f22','#4c2e0a','#fff0b8'],[1,0,0,0],[-.07,.45,1.1],0]];
+ [['#5c3a12','#b07f22','#4c2e0a','#fff0b8'],[1,0,0,0],[-.07,.45,1.1],0],
+ // accueil
+ [['#0a2350','#125a8c','#06102b','#ffdf9e'],[.75,0,0,0],[-.06,.55,1],1]];
 const FS_FOND=`precision highp float;uniform vec2 R;uniform float t,yw,pt;uniform vec3 a,b,c,g,m;uniform vec4 w;uniform float et,nu;
 float h1(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -46,14 +48,18 @@ void main(){vec2 p=(gl_FragCoord.xy*2.-R)/min(R.x,R.y);float cp=cos(pt*.6),sp=si
  o*=1.-.3*smoothstep(.7,1.9,length(p));if(nu>.5)o=pow(o,vec3(1.25))*.5;o+=(h2(gl_FragCoord.xy+t)-.5)/160.;gl_FragColor=vec4(o,1.);}`;
 const compile=(gl,v,f,noms)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);gl.attachShader(p,o)}(noms||[]).forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);
  const U={};for(let i=0,N=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<N;i++){const a=gl.getActiveUniform(p,i).name;U[a]=gl.getUniformLocation(p,a)}return{p,U}};
+// carte d'ombres
+const ombres=(gl,T)=>{const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,T,T,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const[a,b]of[['MIN_FILTER','NEAREST'],['MAG_FILTER','NEAREST'],['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE']])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+a],gl[b]);
+ const fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);const rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,T,T);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return{tex,fbo,T}};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // Décor animé, 30 images par seconde, en pause après une minute sans toucher l'écran
 const Fond={i:0,vue:()=>[0,0],t0:0,dernier:0,fige:false,
  init(cv,fige){this.cv=cv;this.fige=fige;const gl=this.gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl)return;
   try{this.P=compile(gl,'attribute vec2 q;void main(){gl_Position=vec4(q,0.,1.);}',FS_FOND,['q'])}catch(e){console.warn(e);this.gl=null;return}
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  const vif=()=>{this.dernier=performance.now();this.lance()};for(const e of['pointerdown','keydown','wheel','touchmove'])addEventListener(e,vif,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)vif()});vif()},
- lance(){if(this.fige||!this.gl){this.peint();return}if(this.r)return;const f=t=>{if(document.hidden||t-this.dernier>6e4){this.r=0;return}this.r=requestAnimationFrame(f);if(t-this.t0<31)return;this.t0=t;this.peint()};this.r=requestAnimationFrame(f)},
+  const vif=this.vif=()=>{this.dernier=performance.now();this.lance()};for(const e of['pointerdown','keydown','wheel','touchmove'])addEventListener(e,vif,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)vif()});vif()},
+ vif(){},
+ lance(){if(this.off)return;if(this.fige||!this.gl){this.peint();return}if(this.r)return;const f=t=>{if(this.off||document.hidden||t-this.dernier>6e4){this.r=0;return}this.r=requestAnimationFrame(f);if(t-this.t0<31)return;this.t0=t;this.peint()};this.r=requestAnimationFrame(f)},
  peint(){const gl=this.gl;if(!gl)return;const c=this.cv,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const e=Math.min(1,700/Math.max(w,h));const W=w*e|0,Hh=h*e|0;if(c.width!=W||c.height!=Hh){c.width=W;c.height=Hh}
   const[C,x,m,s]=FOND[this.i],U=this.P.U,[y,p]=this.vue();gl.viewport(0,0,W,Hh);gl.useProgram(this.P.p);gl.uniform2f(U.R,W,Hh);gl.uniform1f(U.t,this.fige?20:20+performance.now()/1000%3600);gl.uniform1f(U.yw,y);gl.uniform1f(U.pt,p);
-  ['a','b','c','g'].forEach((n,i)=>gl.uniform3fv(U[n],hex(C[i])));gl.uniform4fv(U.w,x);gl.uniform3fv(U.m,m);gl.uniform1f(U.et,s);gl.uniform1f(U.nu,document.documentElement.classList.contains('sombre')?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}};
+  ['a','b','c','g'].forEach((n,i)=>gl.uniform3fv(U[n],hex(C[i])));gl.uniform4fv(U.w,x);gl.uniform3fv(U.m,m);gl.uniform1f(U.et,s);gl.uniform1f(U.nu,!this.libre&&document.documentElement.classList.contains('sombre')?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}};

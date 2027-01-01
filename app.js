@@ -4,15 +4,16 @@ let cur=0,tab='3',ghost=true,ng=0,yaw=-Math.PI/4,pit=.82,zoom=1,lift=0,n=0,cy=2,
 const mem={get(){try{return +localStorage.getItem('chat6366')||0}catch(e){return 0}},set(v){try{localStorage.setItem('chat6366',v)}catch(e){}}};
 // --- géométrie
 // sommets : position 3, normale 3, bords 4, couleur 3, état 1, occlusion 1
-let V=new Float32Array(1<<20),vi=0,AO=1,OC=new Set(),LY=0,CUL=false;
+let V=new Float32Array(1<<20),vi=0,AO=1,OC=new Set(),LY=0,CUL=false,BAS=false,TAG=0,TAGS=null;
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
 const NO=[1,1,1,1],UN=[1,1,1,1];
-function vert(p,m,e,c,f,o=AO){if(vi+15>V.length){const b=new Float32Array(V.length*2);b.set(V);V=b}V[vi]=p[0];V[vi+1]=p[1];V[vi+2]=p[2];V[vi+3]=m[0];V[vi+4]=m[1];V[vi+5]=m[2];V[vi+6]=e[0];V[vi+7]=e[1];V[vi+8]=e[2];V[vi+9]=e[3];V[vi+10]=c[0];V[vi+11]=c[1];V[vi+12]=c[2];V[vi+13]=f;V[vi+14]=o;vi+=15}
+function vert(p,m,e,c,f,o=AO){if(vi+15>V.length){const b=new Float32Array(V.length*2);b.set(V);V=b}V[vi]=p[0];V[vi+1]=p[1];V[vi+2]=p[2];V[vi+3]=m[0];V[vi+4]=m[1];V[vi+5]=m[2];V[vi+6]=e[0];V[vi+7]=e[1];V[vi+8]=e[2];V[vi+9]=e[3];V[vi+10]=c[0];V[vi+11]=c[1];V[vi+12]=c[2];V[vi+13]=f;V[vi+14]=o;vi+=15;if(TAGS)TAGS.push(TAG)}
 // l : traits de bord à dessiner [ab, bc, cd, da] ; o : occlusion aux quatre coins ; inv : face tournée vers l'intérieur
 function quad(a,b,c,d,mid,k,f,l,o,inv){let m=norm(cross(sub(c,a),sub(d,b)));const g=[0,1,2].map(i=>(a[i]+b[i]+c[i]+d[i])/4);if(dot(m,sub(g,mid))<0!=!!inv)m=m.map(v=>-v);
  const q=[[a,0,0],[b,1,0],[c,1,1],[d,0,1]];for(const i of[0,1,2,0,2,3]){const[p,u,v]=q[i];vert(p,m,[l[3]?u:1,l[0]?v:1,l[1]?1-u:1,l[2]?1-v:1],k,f,o?o[i]:AO)}}
 // cases occupées, étage par étage : sert aux ombres de contact et à ne pas dessiner ce qui est caché
 function occ(l){const S=new Set();for(const[q,pos]of l)for(const e of q.c){if(e.w||pos&&pos[e[10]-1]>=k)continue;const y=q.y+e[9];S.add(e[0]+'.'+e[1]+'.'+y);if(e[5]>=2)S.add(e[0]+'.'+e[1]+'.'+(y+1))}return S}
+STEPS.forEach((s,i)=>s.num=i);
 const plein=e=>e[4]==1&&e[5]==1&&!e[6]&&!e[7]&&!e.w,COIN=[1,.8,.64,.52];
 // cylindre vertical creux sous une brique
 function tube(x,z,y0,y1,R,k,f){const N=12,n=k.map(v=>v*.5);for(let i=0;i<N;i++){const[a,b]=[i,i+1].map(j=>[Math.cos(j/N*6.2832),Math.sin(j/N*6.2832)]),P=(a,y,q=R)=>[x+a[0]*q,y,z+a[1]*q],m=a=>[a[0],0,a[1]],B=[0,-1,0],r=R*.62;
@@ -27,11 +28,11 @@ function piece(e,y0,off,f,own){const[r,c,kc,d,ti,to,bi,bo,st,dy,id,sh]=e,k=COL[k
  const A=K4.map(([o,l])=>P(o,l,o<0?bi:bo)),B=K4.map(([o,l])=>P(o,l,o<0?ti:to)),m=[x,y+(ti+to+bi+bo)/4*H,z],L=I.map(v=>!v);
  quad(...B,m,k,f,L,pl?K4.map(([o,l])=>COIN[oc(o,0,1)+oc(0,l,1)+oc(o,l,1)]):0);
  const cache=CUL&&oc(0,0,-1);
- if(bi!=bo||e.w)quad(...A,m,k,f,L);else if(!cache){const h=bi+.62,n=k.map(v=>v*.72),a=K4.map(([o,l])=>pt(si,o,l,bi)),b=K4.map(([o,l])=>pt(si,o,l,h));
+ if(bi!=bo||e.w||BAS)quad(...A,m,k,f,L);else if(!cache){const h=bi+.62,n=k.map(v=>v*.72),a=K4.map(([o,l])=>pt(si,o,l,bi)),b=K4.map(([o,l])=>pt(si,o,l,h));
   for(let i=0;i<4;i++){if(I[i])continue;const j=(i+1)%4;quad(A[i],A[j],a[j],a[i],[x,y+bi*H+1,z],k,f,[1,0,1,0]);quad(a[i],a[j],b[j],b[i],[x,y+(bi+.3)*H,z],n,f,[0,0,0,0],[.8,.8,.3,.3],1)}
   quad(...b,[x,y+h*H+1,z],n,f,[0,0,0,0],[.34,.34,.34,.34])}
  for(let i=0;i<4;i++){if(e.w&&(i==1||I[i]))continue;if(I[i]&&pl&&own.has(cle(...C4[i])+'p'))continue;const j=(i+1)%4,v=!I[i]&&oc(...C4[i],0),q=oc(...C4[i],-1);quad(A[i],A[j],B[j],B[i],m,k,f,[1,L[j],1,L[(i+3)%4]],v?[.3,.3,.6,.6]:q?[.6,.6,1,1]:[.85,.85,1,1])}
- if(st&&!(CUL&&oc(0,0,1))){const t=y+ti*H,h=t+.24,R=.29,N=14;for(let i=0;i<N;i++){const a=i/N*6.2832,b=(i+1)/N*6.2832,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+ if(st&&!(CUL&&oc(0,0,1))){const t=y+ti*H,h=t+.24,R=.29,N=BAS?8:14;for(let i=0;i<N;i++){const a=i/N*6.2832,b=(i+1)/N*6.2832,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
   const p=[x+ca*R,t,z+sa*R],q=[x+cb*R,t,z+sb*R],p2=[p[0],h,p[2]],q2=[q[0],h,q[2]],na=[ca,0,sa],nb=[cb,0,sb],up=[0,1,0],rim=[0,1,1,1];
   vert(p,na,NO,k,f,.3);vert(q,nb,NO,k,f,.3);vert(q2,nb,NO,k,f,1);vert(p,na,NO,k,f,.3);vert(q2,nb,NO,k,f,1);vert(p2,na,NO,k,f,1);
   vert([x,h,z],up,NO,k,f,1);vert(p2,up,rim,k,f,1);vert(q2,up,rim,k,f,1)}}}
@@ -54,9 +55,9 @@ function creux(x,y,z,f){const h=1.5*H,w=.965,t=.13,k=COL.O,n=k.map(v=>v*.42),o=x
  for(let i=0;i<4;i++){const a=K[i],b=K[(i+1)%4];quad(P(...a,x),P(...b,x),p(...b,x),p(...a,x),M,k,f,[1,0,1,0]);quad(p(...a,x),p(...b,x),p(...b,o),p(...a,o),M,n,f,[0,1,0,1])}
  quad(p(-1,-1,o),p(1,-1,o),p(1,1,o),p(-1,1,o),[o+1,y,z],n,f,[0,0,0,0]);knobs(o,[[y,z]],f,x+.03,.33)}
 function step(s,y0,off,f0,st,pos){let f=f0;LY=s.y;const R=st?ranks(s):0,own=new Set();for(const e of s.c){const q=e[0]+'.'+e[1]+':'+e[9]+':'+e[10];own.add(q);if(plein(e))own.add(q+'p')}
- s.g.forEach((g,i)=>{const q=pos?pos[i]:0;if(pos&&q>=k||!g.length)return;tubes(g,y0+s.y*H,off,pos?(q==k-1?1:2):R?1+.45*(R[i]||0):f)});
- for(const e of s.c){const q=pos?pos[e[10]-1]:0;if(pos&&q>=k)continue;piece(e,y0+s.y*H,off,pos?(q==k-1?1:2):R?1+.45*(R[e[10]-1]||0):f,own)}if(s.ball){const u=s.ball=='cup',z=off+(u?1.5:-.5),y=y0+s.y*H,m=y+(u?-.5:.5)*H,Q=[[m-.5,z-.5],[m-.5,z+.5],[m+.5,z-.5],[m+.5,z+.5]],ff=i=>pos?(i==k-1?1:2):f;
- [[-1.535,[[y+.5*H,z-.5]]],[-1.535,[[y+.5*H,z+.5]]],[-.8,Q],[-.08,Q]].forEach(([x,C],i)=>{if(pos&&i>=k)return;knobs(x,C,ff(i));if(i>1)creux(x-.675,m,z,ff(i))})}if(pos&&k<s.g.length)return;if(s.ball=='cup')ball(y0+(s.y+1)*H+.68,off,1.5,1,f);if(s.ball=='ball')ball(y0-.3,off,-.5,0,f)}
+ s.g.forEach((g,i)=>{const q=pos?pos[i]:0;if(pos&&q>=k||!g.length||BAS)return;tubes(g,y0+s.y*H,off,pos?(q==k-1?1:2):R?1+.45*(R[i]||0):f)});
+ for(const e of s.c){const q=pos?pos[e[10]-1]:0;if(pos&&q>=k)continue;TAG=s.num*100+e[10];piece(e,y0+s.y*H,off,pos?(q==k-1?1:2):R?1+.45*(R[e[10]-1]||0):f,own)}if(s.ball){const u=s.ball=='cup',z=off+(u?1.5:-.5),y=y0+s.y*H,m=y+(u?-.5:.5)*H,Q=[[m-.5,z-.5],[m-.5,z+.5],[m+.5,z-.5],[m+.5,z+.5]],ff=i=>pos?(i==k-1?1:2):f;
+ [[-1.535,[[y+.5*H,z-.5]]],[-1.535,[[y+.5*H,z+.5]]],[-.8,Q],[-.08,Q]].forEach(([x,C],i)=>{if(pos&&i>=k)return;TAG=s.num*100+i+1;knobs(x,C,ff(i));if(i>1)creux(x-.675,m,z,ff(i))})}if(pos&&k<s.g.length)return;if(s.ball)TAG=s.num*100+4;if(s.ball=='cup')ball(y0+(s.y+1)*H+.68,off,1.5,1,f);if(s.ball=='ball')ball(y0-.3,off,-.5,0,f)}
 // --- WebGL
 const gl=cv.getContext('webgl',{antialias:true,alpha:true});let pr,om,buf,bufA,fbo,tex;const TO=matchMedia('(max-width:700px)').matches?1280:1792,ATT=[['p',3],['m',3],['u',4],['c',3],['f',1],['o',1]];
 if(!gl)$('err').hidden=false;else{const N=ATT.map(a=>a[0]);pr=compile(gl,VS,FS,N);om=compile(gl,VS,FS_OMBRE,N);buf=gl.createBuffer();bufA=gl.createBuffer();ATT.forEach((a,i)=>gl.enableVertexAttribArray(i));gl.enable(gl.DEPTH_TEST);
@@ -66,8 +67,10 @@ function lie(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);let o=0;ATT.forEach(([a,s],i)=>
 let GV=new Float32Array(0),gk=-2,mvp=null,nA=0;
 const part=p=>STEPS.filter(q=>q.p==p);
 // chat complet : sert à la dernière étape et à l'aperçu
-function complet(ft){CUL=true;OC=occ(part('b').map(q=>[q]));for(const q of part('b'))step(q,0,0,2);OC=occ(part('h').map(q=>[q]));for(const q of part('h'))step(q,7.45*H,2,ft)}
+function complet(ft,cul=true){CUL=cul;OC=occ(part('b').map(q=>[q]));for(const q of part('b'))step(q,0,0,2);OC=occ(part('h').map(q=>[q]));for(const q of part('h'))step(q,7.45*H,2,ft)}
 function apercu(){if(!gl)return;vi=0;complet(2);nA=vi/15;gl.bindBuffer(gl.ARRAY_BUFFER,bufA);gl.bufferData(gl.ARRAY_BUFFER,V.subarray(0,vi),gl.STATIC_DRAW);draw()}
+// chat complet pièce par pièce, en version légère, pour l'accueil
+function fabrique(){vi=0;BAS=true;TAGS=[];complet(2,false);const r={data:V.slice(0,vi),tags:TAGS};BAS=false;TAGS=null;vi=0;return r}
 function build(){vi=0;const s=STEPS[cur],av=STEPS.filter((q,i)=>q.p==s.p&&i<cur).map(q=>[q]);let top=0,bot=0;
  if(s.p=='f'){complet(1);top=22*H}
  else{let pos=0;if(mi()){pos=[];order(s).forEach((i,j)=>pos[i]=j)}CUL=false;OC=occ([...(ghost?av:[]),[s,pos]]);step(s,0,0,1,!pos,pos);top=(s.y+2)*H;if(!ghost)bot=s.y*H}
@@ -248,4 +251,5 @@ cv.onpointerup=e=>{if(pt.has(e.pointerId)&&mv<8)caresse(e);pt.delete(e.pointerId
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.35,Math.min(2,zoom*Math.exp(e.deltaY*.001)));draw()},{passive:false});
 const ro=new ResizeObserver(()=>{Fond.peint();draw();plan()});ro.observe($('stage'));let fw=0;const rs=new ResizeObserver(()=>{const w=$('cols').clientWidth;if(mi()&&w!=fw)roule(false);fw=w});rs.observe($('cols'));
 FX.cv=$('fx');Fond.vue=()=>[yaw,pit];Fond.init($('fond'),still);$('pts').textContent=shown;$('all').textContent=ALL;decor(Math.min(6,Math.max(0,G.decor|0)));set(mem.get(),G.k);setTimeout(apercu,120);
+window.EBS={H,mul,cross,dot,norm,soleil,fabrique,infos:{nom:'Chat 6366-5',pieces:NP,etapes:STEPS.length},etape:()=>cur||G.done?cur+1:0,entre(){plan();go()}};
 }
