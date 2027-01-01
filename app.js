@@ -42,7 +42,7 @@ if(!gl)$('err').hidden=false;else{
  if(f<2.5){q.y*=Q;q.xz*=1./sqrt(Q);}gl_Position=M*vec4(q,1.);}`));
  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 n,k;varying vec4 v;varying float g;uniform vec3 S,B;uniform float W,K;varying float h;
  uniform float A;
- void main(){if(h<.5)discard;if(g>2.5){float d=length(v.xy-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(B*.68,1.);return;}
+ void main(){if(h<.5)discard;
  vec3 c=k;if(g<.5)c=mix(c,vec3(.9,.94,.95),.4);
  float q=.7+.4*max(dot(normalize(n),S),0.)+.08*n.y;float b=min(min(v.x,v.y),min(v.z,v.w));float u=g>.5&&g<1.5?K:0.;float l=smoothstep(.02,.075+u*.07,b);if(K>.5&&g>1.5)c=mix(c,vec3(dot(c,vec3(.33))),.4)*.86;
  c=mix(g<.5?B*.38:u>.5?vec3(0.,.42,1.):c*.22,c*q,l);if(g>.5)c=mix(c,vec3(1.),W);gl_FragColor=vec4(c,A*(g<.5&&l<.5?1.3:1.));}`));
@@ -54,8 +54,6 @@ let GV=new Float32Array(0),gk=-2,mvp=null;
 function build(){V=[];const s=STEPS[cur];let top=0,bot=0;
  if(s.p=='f'){for(const q of STEPS){if(q.p=='b')step(q,0,0,2);if(q.p=='h')step(q,7.45*H,2,1)}top=22*H}
  else{let pos=0;if(mi()){pos=[];order(s).forEach((i,j)=>pos[i]=j)}step(s,0,0,1,!pos,pos);top=(s.y+2)*H;if(!ghost)bot=s.y*H}
- const g=s.p=='h'?-.95:-.03,R=9;const t=[[-R,g,-R],[R,g,-R],[R,g,R],[-R,g,R]],w=[[0,0],[1,0],[1,1],[0,1]];
- for(const i of[0,1,2,0,2,3])vert(t[i],[0,1,0],[...w[i],1,1],[0,0,0],3);
  const A=new Float32Array(V);n=A.length/14;
  // le fantôme ne change pas d'une brique à l'autre : on le garde
  const key=ghost&&s.p!='f'?cur:-1;if(key!=gk){V=[];if(key>=0)STEPS.forEach((q,i)=>{if(q.p==s.p&&i<cur)step(q,0,0,0)});GV=new Float32Array(V);gk=key}ng=GV.length/14;V=[];
