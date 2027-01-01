@@ -28,10 +28,11 @@ function ranks(s){const N=s.g.length,o=s.g.map((g,i)=>[i,g.reduce((a,e)=>a+e[0]+
 // micro-étapes : ordre de pose des pièces d'une couche ; k = nombre de pièces posées
 function order(s){const o=s.g.map((g,i)=>i).filter(i=>s.g[i].length);if(s.ball)return o;const w=s.g.map(g=>g.reduce((a,e)=>a+e[0]+e[1]*.05+e[9]*100,0)/(g.length||1));return o.sort((a,b)=>w[a]-w[b])}
 const mi=()=>G.m&&STEPS[cur].p!='f',nb=()=>order(STEPS[cur]).length;
-// les quatre plots de côté de la dernière plaque
-function knobs(y,z0,f){const x0=-.09,x1=.14,R=.27,N=10,k=COL.O;for(const zz of[-.5,.5])for(const yy of[-.5,.5])for(let i=0;i<N;i++){const p=[i,i+1].map(j=>[Math.cos(j/N*6.2832),Math.sin(j/N*6.2832)]),P=(a,x)=>[x,y+yy+a[0]*R,z0+zz+a[1]*R],n=a=>[0,a[0],a[1]],[a,b]=p,X=[1,0,0],rim=[.05,1,1,1];
- vert(P(a,x0),n(a),NO,k,f);vert(P(b,x0),n(b),NO,k,f);vert(P(b,x1),n(b),NO,k,f);vert(P(a,x0),n(a),NO,k,f);vert(P(b,x1),n(b),NO,k,f);vert(P(a,x1),n(a),NO,k,f);vert([x1,y+yy,z0+zz],X,NO,k,f);vert(P(a,x1),X,rim,k,f);vert(P(b,x1),X,rim,k,f)}}
-function step(s,y0,off,f0,st,pos){let f=f0;const R=st?ranks(s):0;const own=new Set(s.c.map(e=>e[0]+'.'+e[1]+':'+e[9]+':'+e[10]));for(const e of s.c){const q=pos?pos[e[10]-1]:0;if(pos&&q>=k)continue;piece(e,y0+s.y*H,off,pos?(q==k-1?1:2):R?1+.45*(R[e[10]-1]||0):f,own)}if(pos&&k<s.g.length)return;if(s.ball){const u=s.ball=='cup';knobs(y0+(s.y+(u?-.5:.5))*H,off+(u?1.5:-.5),f)}if(s.ball=='cup')ball(y0+(s.y+1)*H+.68,off,1.5,1,f);if(s.ball=='ball')ball(y0-.3,off,-.5,0,f)}
+// plots de côté : centres [y, z] sur la face droite d'une pièce de rotule
+function knobs(x0,C,f){const x1=x0+.23,R=.27,N=10,k=COL.O;for(const[y,z]of C)for(let i=0;i<N;i++){const[a,b]=[i,i+1].map(j=>[Math.cos(j/N*6.2832),Math.sin(j/N*6.2832)]),P=(a,x)=>[x,y+a[0]*R,z+a[1]*R],n=a=>[0,a[0],a[1]],X=[1,0,0],rim=[.05,1,1,1];
+ vert(P(a,x0),n(a),NO,k,f);vert(P(b,x0),n(b),NO,k,f);vert(P(b,x1),n(b),NO,k,f);vert(P(a,x0),n(a),NO,k,f);vert(P(b,x1),n(b),NO,k,f);vert(P(a,x1),n(a),NO,k,f);vert([x1,y,z],X,NO,k,f);vert(P(a,x1),X,rim,k,f);vert(P(b,x1),X,rim,k,f)}}
+function step(s,y0,off,f0,st,pos){let f=f0;const R=st?ranks(s):0;const own=new Set(s.c.map(e=>e[0]+'.'+e[1]+':'+e[9]+':'+e[10]));for(const e of s.c){const q=pos?pos[e[10]-1]:0;if(pos&&q>=k)continue;piece(e,y0+s.y*H,off,pos?(q==k-1?1:2):R?1+.45*(R[e[10]-1]||0):f,own)}if(s.ball){const u=s.ball=='cup',z=off+(u?1.5:-.5),y=y0+s.y*H,m=y+(u?-.5:.5)*H,Q=[[m-.5,z-.5],[m-.5,z+.5],[m+.5,z-.5],[m+.5,z+.5]],ff=i=>pos?(i==k-1?1:2):f;
+ [[-1.535,[[y+.5*H,z-.5]]],[-1.535,[[y+.5*H,z+.5]]],[-.8,Q],[-.08,Q]].forEach(([x,C],i)=>{if(!pos||i<k)knobs(x,C,ff(i))})}if(pos&&k<s.g.length)return;if(s.ball=='cup')ball(y0+(s.y+1)*H+.68,off,1.5,1,f);if(s.ball=='ball')ball(y0-.3,off,-.5,0,f)}
 // --- WebGL
 const gl=cv.getContext('webgl',{antialias:true,alpha:false});let pr,buf,U={};
 if(!gl)$('err').hidden=false;else{
@@ -106,17 +107,35 @@ function plan(){if(tab!='p')return;const s=STEPS[cur],p=$('plan'),r=Math.min(dev
  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='500 14px Fredoka,sans-serif';const mx=X+S*(9.5-c0);x.fillText('Arrière',mx,Y-13);x.fillText('Avant',mx,Y+S*(r1-r0+1)+14);
  for(let q=r0;q<=r1;q++){const k=T.filter(e=>e[0]==q).length;if(k)x.fillText(k,X+S*(c1-c0+1)+15,Y+(q-r0+.5)*S)}}
 // liste des pièces de la couche
-function parts(s){if(s.ball)return['2 briques 1x1 à plot latéral','1 plaque 2x2','1 plaque 2x2 à '+(s.ball=='cup'?'coupelle':'boule')].map(t=>`<li><b>${t}</b></li>`).join('');const m=new Map();for(const g of s.g||[]){if(!g.length)continue;let best='';let B;let q=g.map(e=>[e[0],e[1],e[8]?1:e[4]!=e[5]?2:0]);
+const li=(i,n,d)=>`<li><button data-i="${i}" aria-label="${n} fois ${nom(STEPS[cur],i)}">${d}<b>x${n}</b></button></li>`;
+function parts(s){if(s.ball)return li(0,2,isoP(0))+li(2,1,isoP(2))+li(3,1,isoP(s.ball=='cup'?3:4));const m=new Map();for(const[gi,g]of(s.g||[]).entries()){if(!g.length)continue;let best='';let B;let q=g.map(e=>[e[0],e[1],e[8]?1:e[4]!=e[5]?2:0]);
   for(let t=0;t<4;t++){q=q.map(([a,b,c])=>[b,-a,c]);const a0=Math.min(...q.map(v=>v[0])),b0=Math.min(...q.map(v=>v[1])),z=q.map(([a,b,c])=>[a-a0,b-b0,c]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),w=Math.max(...z.map(v=>v[1])),k=String(w).padStart(2,'0')+z.join('|');if(k>best){best=k;B=z}}
-  const k=g[0][2]+best;m.has(k)?m.get(k).n++:m.set(k,{n:1,z:B,c:g[0][2]})}
- return[...m.values()].sort((a,b)=>b.z.length-a.z.length).map(({n,z,c})=>`<li aria-label="${n} pièces ${NOM[c]}, ${z.length} cases">${dess(z,c)}<b>x${n}</b></li>`).join('')}
+  const k=g[0][2]+best;m.has(k)?m.get(k).n++:m.set(k,{n:1,z:B,c:g[0][2],i:gi})}
+ return[...m.values()].sort((a,b)=>b.z.length-a.z.length).map(({n,z,c,i})=>li(i,n,dess(z,c))).join('')}
 function dess(z,c){const w=Math.max(...z.map(v=>v[1]))+1,h=Math.max(...z.map(v=>v[0]))+1,u=13,has=(a,b)=>z.some(v=>v[0]==a&&v[1]==b);let d='';for(const[a,b]of z){if(!has(a-1,b))d+=`M${b*u} ${a*u}h${u}`;if(!has(a+1,b))d+=`M${b*u} ${a*u+u}h${u}`;if(!has(a,b-1))d+=`M${b*u} ${a*u}v${u}`;if(!has(a,b+1))d+=`M${b*u+u} ${a*u}v${u}`}
  const ln=c=='K'?'#aaa':'#2a1a08';return`<svg width="${w*u+4}" height="${h*u+4}" viewBox="-2 -2 ${w*u+4} ${h*u+4}" aria-hidden="true">${z.map(([a,b,t])=>`<rect x="${b*u}" y="${a*u}" width="${u+.4}" height="${u+.4}" fill="${css(c)}"/>`+(t==1?`<circle cx="${b*u+u/2}" cy="${a*u+u/2}" r="3.6" fill="none" stroke="${ln}"/>`:t==2?`<path d="M${b*u+3} ${a*u+u-3}L${b*u+u-3} ${a*u+3}" stroke="${ln}"/>`:'')).join('')}<path d="${d}" stroke="#2a1a08" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`}
+// pièces de la rotule en perspective : 0 = 1x1 à plot latéral, 2 = plaque, 3 = à coupelle, 4 = à boule
+function isoP(t){const S=t?13:21,pl=t>0,w=pl?.72:1,d=pl?2:1,h=pl?2:.75,P=(x,y,z)=>[(x-z)*.866*S,((x+z)*.5-y)*S],T=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '),L='stroke="#2a1a08" stroke-width="1.4" stroke-linejoin="round"',A='#f0902a',B='#c96d12',C='#a4560b',
+ pg=(a,f)=>`<polygon points="${T(a)}" fill="${f}" ${L}/>`,cir=(f,e)=>{const a=[];for(let i=0;i<20;i++)a.push(f(Math.cos(i*.31416)*.28,Math.sin(i*.31416)*.28,e));return a},
+ plot=f=>{let o='';for(let i=0;i<=6;i++)o+=`<polygon points="${T(cir(f,i*.04))}" fill="${B}" stroke="${i<6?C:'#2a1a08'}" stroke-width="1.2"/>`;return o+`<polygon points="${T(cir(f,.24))}" fill="${A}" ${L}/>`};
+ let o='';const c=P(w/2,0,d/2);if(t==4)o+=`<circle cx="${c[0]}" cy="${c[1]+S*.62}" r="${S*.5}" fill="${B}" ${L}/>`;
+ o+=pg([P(0,h,0),P(w,h,0),P(w,h,d),P(0,h,d)],A)+pg([P(0,0,d),P(w,0,d),P(w,h,d),P(0,h,d)],B)+pg([P(w,0,0),P(w,0,d),P(w,h,d),P(w,h,0)],C);
+ if(pl)for(const[y,z]of[[1.5,.5],[.5,.5],[1.5,1.5],[.5,1.5]])o+=plot((a,b,e)=>P(w+e,y+a,z+b));else o+=plot((a,b,e)=>P(w+e,h/2+a,.5+b))+plot((a,b,e)=>P(.5+a,h+e,.5+b));
+ if(t==3){const q=P(w/2,h,d/2),R=S*.62,y=q[1]-R*.95;o+=`<path d="M${q[0]-R} ${y}A${R} ${R} 0 0 0 ${q[0]+R} ${y}Z" fill="${B}" ${L}/><ellipse cx="${q[0]}" cy="${y}" rx="${R}" ry="${R*.42}" fill="${C}" ${L}/>`}
+ const x0=-d*.866*S-2,x1=(w+.26)*.866*S+3,y0=-h*S-(t==3?S*.9:t?2:S*.3)-2,y1=(w+d)*.5*S+(t==4?S*.55:0)+4;return`<svg width="${(x1-x0).toFixed(0)}" height="${(y1-y0).toFixed(0)}" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1-x0).toFixed(1)} ${(y1-y0).toFixed(1)}" aria-hidden="true">${o}</svg>`}
+// explication affichée quand on touche une brique
+function expl(s,i){const g=s.g[i],n=g.length;if(s.ball)return i<2?"Petite brique avec un plot dessus et un plot sur le côté. Le plot de côté tient la plaque 2x2.":i<3?"Plaque à quatre plots, posée debout. Elle s'accroche aux plots de côté des deux petites 1x1.":s.ball=='cup'?"Plaque debout avec une coupelle, à placer vers le haut. Elle s'accroche à la plaque 2x2 et recevra la boule de la tête.":"Plaque debout avec une boule, à placer vers le bas. Elle s'accroche à la plaque 2x2 et s'emboîtera dans la coupelle du corps.";
+ const pl=g.filter(e=>e[8]).length;
+ if(g.some(e=>e[6]!=e[7]))return"Plots sur le dessus, dessous en biais. Le côté en biais dépasse dans le vide.";
+ if(g.some(e=>e[4]!=e[5]))return pl?"Un plot d'un côté, une pente de l'autre. La pente descend vers l'extérieur de la pièce, comme sur la 3D.":"Petite pente, sans plot dessus. Vérifie son sens sur la 3D.";
+ if(!pl)return"Pièce lisse, sans plot dessus : rien ne se pose par-dessus.";
+ const R=g.map(e=>e[0]),C=g.map(e=>e[1]),q=(Math.max(...R)-Math.min(...R)+1)*(Math.max(...C)-Math.min(...C)+1);
+ return q!=n?(n==3?"Brique en L, trois plots.":"Brique en T, quatre plots."):n==1?"La plus petite brique, un seul plot.":`Brique droite, ${n} plots.`}
 // nom d'une pièce, puis bande défilante dans l'ordre de pose, orientée comme sur le plan
 function nom(s,i){const g=s.g[i],c=NOM[g[0][2]];if(s.ball)return['1x1 à plot latéral','1x1 à plot latéral','plaque 2x2','plaque 2x2 à '+(s.ball=='cup'?'coupelle':'boule')][i]+', '+c;
  const R=g.map(e=>e[0]),C=g.map(e=>e[1]),a=Math.max(...R)-Math.min(...R)+1,b=Math.max(...C)-Math.min(...C)+1,t=Math.min(a,b)+'x'+Math.max(a,b);
  return(g.some(e=>e[6]!=e[7])?'pente inversée '+t:g.some(e=>e[4]!=e[5])?'pente '+t:a*b!=g.length?(g.length==3?'angle de 3':'T de 4'):g.every(e=>!e[8])?'lisse '+t:t)+', '+c}
-function bande(s){return order(s).map((i,j)=>{const g=s.g[i],a=Math.min(...g.map(e=>e[0])),b=Math.min(...g.map(e=>e[1]));return`<li><button data-k="${j+1}" aria-label="Brique ${j+1}, ${nom(s,i)}">${s.ball?`<b>${nom(s,i).split(',')[0]}</b>`:dess(g.map(e=>[e[0]-a,e[1]-b,e[8]?1:e[4]!=e[5]?2:0]),g[0][2])}</button></li>`}).join('')}
+function bande(s){return order(s).map((i,j)=>{const g=s.g[i],a=Math.min(...g.map(e=>e[0])),b=Math.min(...g.map(e=>e[1]));return`<li><button data-k="${j+1}" aria-label="Brique ${j+1}, ${nom(s,i)}">${s.ball?isoP(i<2?0:i<3?2:s.ball=='cup'?3:4):dess(g.map(e=>[e[0]-a,e[1]-b,e[8]?1:e[4]!=e[5]?2:0]),g[0][2])}</button></li>`}).join('')}
 // --- progression : plots posés, trophées, décors
 const TOT=STEPS.map(s=>s.c.filter(e=>e[8]).length),ALL=TOT.reduce((a,b)=>a+b),NP=STEPS.reduce((a,s)=>a+s.g.length,0);
 const DECOR=[['Forêt','#1f6b38'],['Lagon','#0b6b78'],['Couchant','#a3452a'],['Nuit','#232a5c'],['Lave','#571a16'],['Bonbon','#a63a70'],['Or','#7d5c0c']];
@@ -147,12 +166,12 @@ function close(){$('veil').hidden=true;if(last&&last.isConnected)last.focus({pre
 let sure=0;function cups(){sure=0;$('cups').innerHTML=`<h2>Trophées</h2><ul>${CUP.map((c,i)=>{const on=G.done>=c[0];return`<li>${medal(i,on)}<span><b>${c[1]}</b>${on?'Obtenu':c[0]==24?'À la fin du montage':`Après ${c[0]} écran${c[0]>1?'s':''} sur 24`}</span></li>`}).join('')}</ul><h3>Décors</h3><div class="dec">${DECOR.map((d,i)=>{const on=!i||G.done>=CUP[i-1][0];return`<button data-d="${i}" ${on?'':'disabled'} aria-pressed="${G.decor==i}" style="background:${d[1]}">${d[0]}</button>`}).join('')}</div><div class="two"><button id="raz">Tout recommencer</button><button id="fin">Fermer</button></div>`;
  open('cups');$('fin').onclick=()=>{SFX.tap();close()};$('fin').focus({preventScroll:true});for(const b of $('cups').querySelectorAll('[data-d]'))b.onclick=()=>{SFX.wake();decor(+b.dataset.d);SFX.pop();for(const k of $('cups').querySelectorAll('[data-d]'))k.setAttribute('aria-pressed',k==b)};
  $('raz').onclick=()=>{if(!sure){sure=1;$('raz').textContent='Effacer la progression ?';return}G.done=0;decor(0);count(0);close();set(0)}}
-function label(){const m=mi();$('mk').textContent=m?`${k} sur ${nb()} : ${nom(STEPS[cur],order(STEPS[cur])[k-1])}`:STEPS[cur].p=='f'?'':`${nb()} pièces`;$('play').textContent=m?(auto?'Pause':'Lecture'):'Rejouer';$('prev').disabled=!cur&&(!m||k<2);if(m&&k<nb()){$('next').textContent='Brique suivante';$('next').classList.remove('todo');return}const d=cur<G.done,f=STEPS[cur].p=='f';$('next').textContent=f?(d?(dance?'Stop':'Faire danser le chat'):'Le chat est fini !'):d?'Étape suivante':"C'est posé !";$('next').classList.toggle('todo',!d)}
+function label(){const m=mi();$('mk').textContent=m?`Brique ${k} sur ${nb()}`:STEPS[cur].p=='f'?'':`${nb()} pièces. Touche une brique pour l'identifier.`;$('play').textContent=m?(auto?'Pause':'Lecture'):'Rejouer';$('prev').disabled=!cur&&(!m||k<2);if(m&&k<nb()){$('next').textContent='Brique suivante';$('next').classList.remove('todo');return}const d=cur<G.done,f=STEPS[cur].p=='f';$('next').textContent=f?(d?(dance?'Stop':'Faire danser le chat'):'Le chat est fini !'):d?'Étape suivante':"C'est posé !";$('next').classList.toggle('todo',!d)}
 const show0=()=>{SFX.hush();label()};
 function danser(){SFX.wake();if(dance>0){dance=0;sq=1;show0();return}tab='3';show();T=1;SFX.hush();if(still){SFX.miaou();return}view(0,.15);SFX.danse();dance=8;label();wake()}
 function caresse(e){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;SFX.wake();if(STEPS[cur].p=='f'&&G.done>=24){SFX.ronron();if(Math.random()<.4)SFX.miaou(.1);if(!still)for(let i=0;i<6;i++)FX.heart(x,y)}else{SFX.pop();if(!still)FX.burst(x,y,colsOf(STEPS[cur]),8,.5)}if(!still){sv-=3;wake()}}
 // --- interface
-function show(){const s=STEPS[cur],f=s.p=='f';if(f&&tab=='p')tab='3';$('bar').value=cur;$('num').textContent=`${cur+1} sur ${STEPS.length}`;$('bar').setAttribute('aria-valuetext','Étape '+s.n);
+function show(){ferme();const s=STEPS[cur],f=s.p=='f';if(f&&tab=='p')tab='3';$('bar').value=cur;$('num').textContent=`${cur+1} sur ${STEPS.length}`;$('bar').setAttribute('aria-valuetext','Étape '+s.n);
  $('tit').textContent='Étape '+s.n;$('txt').textContent=s.t;
  const m=mi();k=m?Math.max(1,Math.min(nb(),k)):1;$('mic').disabled=f;$('mic').setAttribute('aria-pressed',m);$('txt').hidden=m&&!s.ball;$('cols').className=m?'strip':'';$('cols').innerHTML=m?bande(s):parts(s);if(m)roule(false);else $('cols').scrollLeft=0;
  if(!$('tn').hidden)$('img').src=`img/${s.i}.jpg`;$('tp').disabled=f;$('solo').disabled=f;
@@ -163,13 +182,16 @@ let auto=0,lock=0;
 const halte=()=>{if(auto){clearInterval(auto);auto=0;label()}};
 function roule(doux){const c=$('cols'),l=c.children[k-1];if(!l)return;[...c.children].forEach((e,i)=>{e.className=i==k-1?'on':i<k?'past':'';e.firstChild.setAttribute('aria-current',i==k-1)});
  clearTimeout(lock);lock=setTimeout(()=>lock=0,doux?600:150);c.scrollTo({left:l.offsetLeft+l.offsetWidth/2-c.clientWidth/2,behavior:doux&&!still?'smooth':'auto'})}
-function pose(i,src){i=Math.max(1,Math.min(nb(),i));if(i==k)return;const av=i==k+1;k=i;G.k=k;save();build();if(av)go();else{T=1;SFX.hush();SFX.clic(0,.7);wake()}plan();label();
+const ferme=()=>{$('bul').hidden=true;$('bul').dataset.i=''};
+function bulle(i,n){const s=STEPS[cur],b=$('bul');if(!b.hidden&&b.dataset.i==i+'-'+n){ferme();return}b.dataset.i=i+'-'+n;const t=nom(s,i);b.innerHTML=`<b>${t[0].toUpperCase()+t.slice(1)}</b> ${expl(s,i)}${n>1?` Il en faut ${n}.`:''}`;b.hidden=false;b.style.bottom=$('cols').parentNode.clientHeight-$('cols').offsetTop+8+'px'}
+function pose(i,src){ferme();i=Math.max(1,Math.min(nb(),i));if(i==k)return;const av=i==k+1;k=i;G.k=k;save();build();if(av)go();else{T=1;SFX.hush();SFX.clic(0,.7);wake()}plan();label();
  if(src!='doigt')roule(true);else[...$('cols').children].forEach((e,j)=>e.className=j==k-1?'on':j<k?'past':'')}
 $('cols').addEventListener('scroll',()=>{if(!mi())return;const c=$('cols');if(lock){clearTimeout(lock);lock=setTimeout(()=>lock=0,130);return}
  const x=c.scrollLeft+c.clientWidth/2;let b=1,d=1e9;[...c.children].forEach((e,i)=>{const q=Math.abs(e.offsetLeft+e.offsetWidth/2-x);if(q<d){d=q;b=i+1}});if(b!=k){halte();pose(b,'doigt')}},{passive:true});
 $('cols').addEventListener('touchstart',()=>{SFX.wake();halte();clearTimeout(lock);lock=0},{passive:true});
 $('cols').addEventListener('wheel',e=>{if(!mi()||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();SFX.wake();halte();if(!lock||Date.now()-wt>110){wt=Date.now();pose(k+Math.sign(e.deltaY))}},{passive:false});let wt=0;
-$('cols').onclick=e=>{const b=e.target.closest('[data-k]');if(b){SFX.wake();halte();pose(+b.dataset.k)}};
+$('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();SFX.wake();if(b.dataset.k){const q=+b.dataset.k;halte();if(q!=k)pose(q);else SFX.tap();bulle(order(STEPS[cur])[q-1],1)}else{SFX.tap();bulle(+b.dataset.i,+b.querySelector('b').textContent.slice(1))}};
+addEventListener('click',()=>ferme());
 $('mic').onclick=()=>{SFX.wake();SFX.pop();halte();G.m=!G.m;k=1;G.k=1;save();show()};
 function lecture(){if(auto){halte();return}if(k>=nb()){k=1;build();plan();roule(true)}go();auto=setInterval(()=>{if(k>=nb()||!mi())halte();else pose(k+1)},still?900:620);label()}
 const set=(i,q)=>{halte();cur=Math.max(0,Math.min(STEPS.length-1,i|0));k=q||1;G.k=k;save();show()};
