@@ -70,7 +70,7 @@ h1{font-size:20px;line-height:1.1;margin:0;font-weight:600}
 <p id="err" hidden>La 3D ne peut pas s'afficher sur cet appareil. Les onglets Plan et Notice fonctionnent quand même.</p>
 <button id="ap" aria-label="Aperçu du chat fini : afficher ou masquer"></button>
 <div class="top" id="tabs"><button id="t3" aria-pressed="true">3D</button><button id="tp" aria-pressed="false">Plan</button><button id="tn" aria-pressed="false" hidden>Notice</button></div>
-<div class="side" id="ctl"><button id="v0" aria-label="Vue de départ" title="Vue de départ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" opacity=".95"/><path d="M3 8.4l8.3 4.6v9L3 17.4z" opacity=".7"/><path d="M21 8.4L12.7 13v9l8.3-4.6z" opacity=".45"/></svg></button><button id="v1" aria-label="Vue de dessus" title="Vue de dessus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z"/><path class="t" d="M3.6 9.2v7.8l8.4 4.6 8.4-4.6V9.2M12 13.6v8"/></svg></button><button id="v2" aria-label="Vue de face" title="Vue de face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5L9 6.500h6l5-4V15a6.500 6.500 0 0 1-6.500 6.500h-3A6.500 6.500 0 0 1 4 15zM8 11v4h2.200v-4zM13.800 11v4H16v-4zM11 17h2v1.700h-2z" fill-rule="evenodd"/></svg></button><button id="v3" aria-label="Vue de dos" title="Vue de dos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 1.500l3 2.300h4l3-2.300V8a4.500 4.500 0 0 1-2 3.700c2.700 1.800 4 5.300 4 10.300H4c0-5 1.300-8.500 4-10.300A4.500 4.500 0 0 1 6 8z"/><path class="t" d="M17 20.800c5 .4 5.500-4.300 3.500-7.800"/></svg></button><button id="solo" aria-label="Étapes précédentes en fantôme" title="Étapes précédentes en fantôme" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 22V10.500a7.500 7.500 0 0 1 15 0V22L17 19.800 14.500 22 12 19.800 9.500 22 7 19.800zM8 9v3.500h2.500V9zM13.500 9v3.500H16V9z" fill-rule="evenodd"/></svg></button><button id="play"></button></div>
+<div class="side" id="ctl"><button id="v0" aria-label="Vue de départ" title="Vue de départ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500L22 11.500l-1.500 1.700L19 11.900V21h-5.200v-6h-3.600v6H5v-9.100l-1.500 1.300L2 11.500z"/></svg></button><button id="v1" aria-label="Vue de dessus" title="Vue de dessus"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M12 2.200L20.700 7v10L12 21.800 3.300 17V7zM12 12v9.500"/><path d="M12 2.200L20.700 7 12 12 3.300 7z"/></svg></button><button id="v2" aria-label="Vue de face" title="Vue de face"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M12 2.200L20.700 7v10L12 21.800 3.300 17V7zM12 12l8.700-5"/><path d="M3.300 7L12 12v9.800L3.300 17z"/></svg></button><button id="v3" aria-label="Vue de dos" title="Vue de dos"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M12 2.200L20.700 7v10L12 21.800 3.300 17V7zM12 12l-8.700 5"/><path d="M12 2.200L20.700 7v10L12 12z"/></svg></button><button id="solo" aria-label="Étapes précédentes en fantôme" title="Étapes précédentes en fantôme" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 22V10.500a7.500 7.500 0 0 1 15 0V22L17 19.800 14.500 22 12 19.800 9.500 22 7 19.800zM8 9v3.500h2.500V9zM13.500 9v3.500H16V9z" fill-rule="evenodd"/></svg></button><button id="play"></button></div>
 </main>
 <style>
 footer{background:var(--paper);padding:12px 16px max(12px,env(safe-area-inset-bottom,0px))}
@@ -92,9 +92,9 @@ nav button{min-height:52px;font-size:18px}
 <footer><h2 id="tit"></h2><p id="txt"></p><div class="mic"><button id="mic" aria-pressed="false">Brique par brique</button><span id="mk" role="status"></span></div><div id="bul" role="status" hidden></div><ul id="cols" tabindex="0" aria-label="Pièces à sortir pour cette couche"></ul>
 <nav><button id="prev">Retour</button><button id="next">Étape suivante</button></nav></footer>
 <div id="veil" hidden><div id="card" role="dialog" aria-modal="true" aria-label="Trophée gagné" hidden></div><div id="cups" role="dialog" aria-modal="true" aria-label="Trophées et décors" hidden></div></div>
-<script src="rendu.js?v=8"></script>
-<script src="juice.js?v=8"></script>
-<script src="pieces.js?v=8"></script>
-<script src="modele.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="rendu.js?v=9"></script>
+<script src="juice.js?v=9"></script>
+<script src="pieces.js?v=9"></script>
+<script src="modele.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body></html>
