@@ -8,6 +8,7 @@ Ouvrir le guide : https://loganou974.github.io/chat-6366-5-3d/
 - Mode brique par brique : on fait défiler les pièces une à une, ou on lance la lecture
 - Aperçu du chat fini, toujours orienté comme le modèle en cours
 - Dessous creux et tubes visibles par en bas, ombres portées, décors animés
+- Mode sombre, automatique ou au choix
 - Plan vu de dessus et liste des pièces à sortir
 - Progression, trophées, décors, sons et particules
 

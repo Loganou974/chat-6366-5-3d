@@ -138,7 +138,7 @@ function parts(s){if(s.ball)return li(0,2,isoP(0))+li(2,1,dess([[0,0,1],[0,1,1],
   const k=g[0][2]+best;m.has(k)?m.get(k).n++:m.set(k,{n:1,z:B,c:g[0][2],i:gi})}
  return[...m.values()].sort((a,b)=>b.z.length-a.z.length).map(({n,z,c,i})=>li(i,n,dess(z,c))).join('')}
 function dess(z,c){const w=Math.max(...z.map(v=>v[1]))+1,h=Math.max(...z.map(v=>v[0]))+1,u=13,has=(a,b)=>z.some(v=>v[0]==a&&v[1]==b);let d='';for(const[a,b]of z){if(!has(a-1,b))d+=`M${b*u} ${a*u}h${u}`;if(!has(a+1,b))d+=`M${b*u} ${a*u+u}h${u}`;if(!has(a,b-1))d+=`M${b*u} ${a*u}v${u}`;if(!has(a,b+1))d+=`M${b*u+u} ${a*u}v${u}`}
- const ln=c=='K'?'#aaa':'#2a1a08';return`<svg width="${w*u+4}" height="${h*u+4}" viewBox="-2 -2 ${w*u+4} ${h*u+4}" aria-hidden="true">${z.map(([a,b,t])=>`<rect x="${b*u}" y="${a*u}" width="${u+.4}" height="${u+.4}" fill="${css(c)}"/>`+(t==1?`<circle cx="${b*u+u/2}" cy="${a*u+u/2}" r="3.6" fill="none" stroke="${ln}"/>`:t==2?`<path d="M${b*u+3} ${a*u+u-3}L${b*u+u-3} ${a*u+3}" stroke="${ln}"/>`:'')).join('')}<path d="${d}" stroke="#2a1a08" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`}
+ const ln=c=='K'?'#aaa':'#2a1a08';return`<svg width="${w*u+4}" height="${h*u+4}" viewBox="-2 -2 ${w*u+4} ${h*u+4}" aria-hidden="true">${z.map(([a,b,t])=>`<rect x="${b*u}" y="${a*u}" width="${u+.4}" height="${u+.4}" fill="${css(c)}"/>`+(t==1?`<circle cx="${b*u+u/2}" cy="${a*u+u/2}" r="3.6" fill="none" stroke="${ln}"/>`:t==2?`<path d="M${b*u+3} ${a*u+u-3}L${b*u+u-3} ${a*u+3}" stroke="${ln}"/>`:'')).join('')}<path d="${d}" style="stroke:var(--cerne)" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`}
 // pièces de la rotule en perspective : 0 = 1x1 à plot latéral, 2 = plaque, 3 = à coupelle, 4 = à boule
 function isoP(t){const S=t?13:21,pl=t>0,w=pl?.72:1,d=pl?2:1,h=pl?2:.75,P=(x,y,z)=>[(x-z)*.866*S,((x+z)*.5-y)*S],T=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '),L='stroke="#2a1a08" stroke-width="1.4" stroke-linejoin="round"',A='#f0902a',B='#c96d12',C='#a4560b',
  pg=(a,f)=>`<polygon points="${T(a)}" fill="${f}" ${L}/>`,cir=(f,e)=>{const a=[];for(let i=0;i<20;i++)a.push(f(Math.cos(i*.31416)*.28,Math.sin(i*.31416)*.28,e));return a},
@@ -228,7 +228,11 @@ const recule=()=>{if(mi()&&k>1){SFX.wake();halte();pose(k-1)}else if(cur)nav(cur
 const nav=(i,q)=>{if(busyT){clearTimeout(busyT);busyT=0}SFX.wake();SFX.tap();set(i,q)};
 $('prev').onclick=recule;$('next').onclick=avance;$('bar').oninput=e=>{SFX.wake();SFX.clic();set(+e.target.value)};
 $('cup').onclick=()=>{SFX.wake();SFX.pop();cups()};$('veil').onclick=e=>{if(e.target==$('veil')&&!$('cups').hidden)close()};
-const son=()=>{SFX.set(G.son);$('snd').setAttribute('aria-pressed',G.son);$('snd').setAttribute('aria-label',G.son?'Couper le son':'Activer le son');$('snd').classList.toggle('mute',!G.son)};$('snd').onclick=()=>{G.son=!G.son;SFX.wake();son();save();SFX.pop()};son();
+const son=()=>{SFX.set(G.son);$('snd').setAttribute('aria-pressed',G.son);$('snd').setAttribute('aria-label',G.son?'Couper le son':'Activer le son');$('snd').classList.toggle('mute',!G.son)};// thème : celui de l'appareil, sauf choix fait avec le bouton
+const theme=()=>{const d=sombre();$('lune').classList.toggle('nuit',d);$('lune').setAttribute('aria-label',d?'Passer en mode clair':'Passer en mode sombre');Fond.peint()};
+$('lune').onclick=()=>{G.sombre=!document.documentElement.classList.contains('sombre');save();SFX.wake();SFX.tap();theme()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});theme();
+$('snd').onclick=()=>{G.son=!G.son;SFX.wake();son();save();SFX.pop()};son();
 $('t3').onclick=()=>{tab='3';show()};$('tp').onclick=()=>{tab='p';show()};$('tn').onclick=()=>{tab='n';show()};
 $('v0').onclick=()=>view(-Math.PI/4,.82);$('v1').onclick=()=>view(0,1.55);$('v2').onclick=()=>view(0,.12);$('v3').onclick=()=>view(Math.PI,.4);
 $('solo').onclick=()=>{ghost=!ghost;show()};$('play').onclick=()=>{SFX.wake();mi()?lecture():go()};

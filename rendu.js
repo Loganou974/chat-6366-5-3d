@@ -24,7 +24,7 @@ const FOND=[
  [['#240b18','#6e1d1c','#d1481c','#ffae5c'],[0,0,0,0],[.4,.34,1.2],0],
  [['#a17fd6','#cf6fa3','#d98f86','#ffe3f0'],[.1,0,.2,0],[.05,1.7,.5],0],
  [['#5c3a12','#b07f22','#4c2e0a','#fff0b8'],[1,0,0,0],[-.07,.45,1.1],0]];
-const FS_FOND=`precision highp float;uniform vec2 R;uniform float t,yw,pt;uniform vec3 a,b,c,g,m;uniform vec4 w;uniform float et;
+const FS_FOND=`precision highp float;uniform vec2 R;uniform float t,yw,pt;uniform vec3 a,b,c,g,m;uniform vec4 w;uniform float et,nu;
 float h1(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float no(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -43,7 +43,7 @@ void main(){vec2 p=(gl_FragCoord.xy*2.-R)/min(R.x,R.y);float cp=cos(pt*.6),sp=si
  if(et>0.)for(int i=0;i<2;i++){vec2 z=(p+vec2(yw*1.1,-pt*.9))*(9.+float(i)*8.);vec2 i2=floor(z),r=fract(z)-.5;float s=h2(i2+float(i)*31.);r-=(vec2(h2(i2+3.),h2(i2+9.))-.5)*.7;if(s>.72)o+=vec3(.85,.92,1.)*smoothstep(.09,.0,length(r))*(.55+.45*sin(t*(1.+s*2.)+s*40.));}
  for(int i=0;i<4;i++){float I=float(i);vec2 z=(p+vec2(yw*.9,-pt*.8)*(.5+I*.22))*(1.3+I*.75)+vec2(sin(t*.13+I)*.3,-t*m.x*(.5+I*.28));vec2 i2=floor(z),r=fract(z)-.5;float s=h2(i2+I*17.);r-=(vec2(h2(i2+5.),h2(i2+11.))-.5)*.5;
   float e=(.05+.13*h2(i2+2.))*m.y,D=length(r);if(s>.45)o+=mix(g,vec3(1.),.3)*(smoothstep(e,e*.55,D)*.35+exp(-D*D/(e*e)*1.6)*.35)*m.z*(.45+.55*sin(t*(.4+s)+s*30.))*.55;}
- o*=1.-.3*smoothstep(.7,1.9,length(p));o+=(h2(gl_FragCoord.xy+t)-.5)/160.;gl_FragColor=vec4(o,1.);}`;
+ o*=1.-.3*smoothstep(.7,1.9,length(p));if(nu>.5)o=pow(o,vec3(1.25))*.5;o+=(h2(gl_FragCoord.xy+t)-.5)/160.;gl_FragColor=vec4(o,1.);}`;
 const compile=(gl,v,f,noms)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);gl.attachShader(p,o)}(noms||[]).forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);
  const U={};for(let i=0,N=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<N;i++){const a=gl.getActiveUniform(p,i).name;U[a]=gl.getUniformLocation(p,a)}return{p,U}};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -56,4 +56,4 @@ const Fond={i:0,vue:()=>[0,0],t0:0,dernier:0,fige:false,
  lance(){if(this.fige||!this.gl){this.peint();return}if(this.r)return;const f=t=>{if(document.hidden||t-this.dernier>6e4){this.r=0;return}this.r=requestAnimationFrame(f);if(t-this.t0<31)return;this.t0=t;this.peint()};this.r=requestAnimationFrame(f)},
  peint(){const gl=this.gl;if(!gl)return;const c=this.cv,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const e=Math.min(1,700/Math.max(w,h));const W=w*e|0,Hh=h*e|0;if(c.width!=W||c.height!=Hh){c.width=W;c.height=Hh}
   const[C,x,m,s]=FOND[this.i],U=this.P.U,[y,p]=this.vue();gl.viewport(0,0,W,Hh);gl.useProgram(this.P.p);gl.uniform2f(U.R,W,Hh);gl.uniform1f(U.t,this.fige?20:20+performance.now()/1000%3600);gl.uniform1f(U.yw,y);gl.uniform1f(U.pt,p);
-  ['a','b','c','g'].forEach((n,i)=>gl.uniform3fv(U[n],hex(C[i])));gl.uniform4fv(U.w,x);gl.uniform3fv(U.m,m);gl.uniform1f(U.et,s);gl.drawArrays(gl.TRIANGLES,0,3)}};
+  ['a','b','c','g'].forEach((n,i)=>gl.uniform3fv(U[n],hex(C[i])));gl.uniform4fv(U.w,x);gl.uniform3fv(U.m,m);gl.uniform1f(U.et,s);gl.uniform1f(U.nu,document.documentElement.classList.contains('sombre')?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}};
