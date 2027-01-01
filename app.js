@@ -16,7 +16,7 @@ function piece(e,y0,off,f,own){const[r,c,kc,d,ti,to,bi,bo,st,dy,id,sh]=e,k=COL[k
  const I=[nb(-1,0),nb(0,1),nb(1,0),nb(0,-1)],s=I.map(v=>v?.5:.465);
  const P=(o,l,h)=>{const a=o<0?-s[0]:s[2],b=(l<0?-s[3]:s[1])*(e.w||1);return[x+dx*a-dz*b,y+h*H,z+dz*a+dx*b]};
  const A=[P(-1,-1,bi),P(-1,1,bi),P(1,1,bo),P(1,-1,bo)],B=[P(-1,-1,ti),P(-1,1,ti),P(1,1,to),P(1,-1,to)],m=[x,y+(ti+to+bi+bo)/4*H,z],L=I.map(v=>!v);
- quad(...B,m,k,f,L);quad(...A,m,k,f,L);for(let i=0;i<4;i++){const j=(i+1)%4;quad(A[i],A[j],B[j],B[i],m,k,f,[1,L[j],1,L[(i+3)%4]])}
+ quad(...B,m,k,f,L);quad(...A,m,k,f,L);for(let i=0;i<4;i++){if(e.w&&(i==1||I[i]))continue;const j=(i+1)%4;quad(A[i],A[j],B[j],B[i],m,k,f,[1,L[j],1,L[(i+3)%4]])}
  if(st){const t=y+ti*H,h=t+.24,R=.29,N=12;for(let i=0;i<N;i++){const a=i/N*6.2832,b=(i+1)/N*6.2832,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
   const p=[x+ca*R,t,z+sa*R],q=[x+cb*R,t,z+sb*R],p2=[p[0],h,p[2]],q2=[q[0],h,q[2]],na=[ca,0,sa],nb=[cb,0,sb],up=[0,1,0],rim=[.05,1,1,1];
   vert(p,na,NO,k,f);vert(q,nb,NO,k,f);vert(q2,nb,NO,k,f);vert(p,na,NO,k,f);vert(q2,nb,NO,k,f);vert(p2,na,NO,k,f);
@@ -29,10 +29,14 @@ function ranks(s){const N=s.g.length,o=s.g.map((g,i)=>[i,g.reduce((a,e)=>a+e[0]+
 function order(s){const o=s.g.map((g,i)=>i).filter(i=>s.g[i].length);if(s.ball)return o;const w=s.g.map(g=>g.reduce((a,e)=>a+e[0]+e[1]*.05+e[9]*100,0)/(g.length||1));return o.sort((a,b)=>w[a]-w[b])}
 const mi=()=>G.m&&STEPS[cur].p!='f',nb=()=>order(STEPS[cur]).length;
 // plots de côté : centres [y, z] sur la face droite d'une pièce de rotule
-function knobs(x0,C,f){const x1=x0+.23,R=.27,N=10,k=COL.O;for(const[y,z]of C)for(let i=0;i<N;i++){const[a,b]=[i,i+1].map(j=>[Math.cos(j/N*6.2832),Math.sin(j/N*6.2832)]),P=(a,x)=>[x,y+a[0]*R,z+a[1]*R],n=a=>[0,a[0],a[1]],X=[1,0,0],rim=[.05,1,1,1];
+function knobs(x0,C,f,x1=x0+.23,R=.27){const N=10,k=COL.O;for(const[y,z]of C)for(let i=0;i<N;i++){const[a,b]=[i,i+1].map(j=>[Math.cos(j/N*6.2832),Math.sin(j/N*6.2832)]),P=(a,x)=>[x,y+a[0]*R,z+a[1]*R],n=a=>[0,a[0],a[1]],X=[1,0,0],rim=[.05,1,1,1];
  vert(P(a,x0),n(a),NO,k,f);vert(P(b,x0),n(b),NO,k,f);vert(P(b,x1),n(b),NO,k,f);vert(P(a,x0),n(a),NO,k,f);vert(P(b,x1),n(b),NO,k,f);vert(P(a,x1),n(a),NO,k,f);vert([x1,y,z],X,NO,k,f);vert(P(a,x1),X,rim,k,f);vert(P(b,x1),X,rim,k,f)}}
+// dessous creux d'une 2x2 couchée, avec son tube central
+function creux(x,y,z,f){const h=1.5*H,w=.965,t=.13,k=COL.O,n=k.map(v=>v*.42),o=x+.48,P=(a,b,q)=>[q,y+b*h,z+a*w],p=(a,b,q)=>[q,y+b*(h-t),z+a*(w-t)],M=[x+.3,y,z],K=[[-1,-1],[1,-1],[1,1],[-1,1]];
+ for(let i=0;i<4;i++){const a=K[i],b=K[(i+1)%4];quad(P(...a,x),P(...b,x),p(...b,x),p(...a,x),M,k,f,[1,0,1,0]);quad(p(...a,x),p(...b,x),p(...b,o),p(...a,o),M,n,f,[0,1,0,1])}
+ quad(p(-1,-1,o),p(1,-1,o),p(1,1,o),p(-1,1,o),[o+1,y,z],n,f,[0,0,0,0]);knobs(o,[[y,z]],f,x+.03,.33)}
 function step(s,y0,off,f0,st,pos){let f=f0;const R=st?ranks(s):0;const own=new Set(s.c.map(e=>e[0]+'.'+e[1]+':'+e[9]+':'+e[10]));for(const e of s.c){const q=pos?pos[e[10]-1]:0;if(pos&&q>=k)continue;piece(e,y0+s.y*H,off,pos?(q==k-1?1:2):R?1+.45*(R[e[10]-1]||0):f,own)}if(s.ball){const u=s.ball=='cup',z=off+(u?1.5:-.5),y=y0+s.y*H,m=y+(u?-.5:.5)*H,Q=[[m-.5,z-.5],[m-.5,z+.5],[m+.5,z-.5],[m+.5,z+.5]],ff=i=>pos?(i==k-1?1:2):f;
- [[-1.535,[[y+.5*H,z-.5]]],[-1.535,[[y+.5*H,z+.5]]],[-.8,Q],[-.08,Q]].forEach(([x,C],i)=>{if(!pos||i<k)knobs(x,C,ff(i))})}if(pos&&k<s.g.length)return;if(s.ball=='cup')ball(y0+(s.y+1)*H+.68,off,1.5,1,f);if(s.ball=='ball')ball(y0-.3,off,-.5,0,f)}
+ [[-1.535,[[y+.5*H,z-.5]]],[-1.535,[[y+.5*H,z+.5]]],[-.8,Q],[-.08,Q]].forEach(([x,C],i)=>{if(pos&&i>=k)return;knobs(x,C,ff(i));if(i>1)creux(x-.675,m,z,ff(i))})}if(pos&&k<s.g.length)return;if(s.ball=='cup')ball(y0+(s.y+1)*H+.68,off,1.5,1,f);if(s.ball=='ball')ball(y0-.3,off,-.5,0,f)}
 // --- WebGL
 const gl=cv.getContext('webgl',{antialias:true,alpha:false});let pr,buf,U={};
 if(!gl)$('err').hidden=false;else{
@@ -108,7 +112,7 @@ function plan(){if(tab!='p')return;const s=STEPS[cur],p=$('plan'),r=Math.min(dev
  for(let q=r0;q<=r1;q++){const k=T.filter(e=>e[0]==q).length;if(k)x.fillText(k,X+S*(c1-c0+1)+15,Y+(q-r0+.5)*S)}}
 // liste des pièces de la couche
 const li=(i,n,d)=>`<li><button data-i="${i}" aria-label="${n} fois ${nom(STEPS[cur],i)}">${d}<b>x${n}</b></button></li>`;
-function parts(s){if(s.ball)return li(0,2,isoP(0))+li(2,1,isoP(2))+li(3,1,isoP(s.ball=='cup'?3:4));const m=new Map();for(const[gi,g]of(s.g||[]).entries()){if(!g.length)continue;let best='';let B;let q=g.map(e=>[e[0],e[1],e[8]?1:e[4]!=e[5]?2:0]);
+function parts(s){if(s.ball)return li(0,2,isoP(0))+li(2,1,dess([[0,0,1],[0,1,1],[1,0,1],[1,1,1]],'O'))+li(3,1,isoP(s.ball=='cup'?3:4));const m=new Map();for(const[gi,g]of(s.g||[]).entries()){if(!g.length)continue;let best='';let B;let q=g.map(e=>[e[0],e[1],e[8]?1:e[4]!=e[5]?2:0]);
   for(let t=0;t<4;t++){q=q.map(([a,b,c])=>[b,-a,c]);const a0=Math.min(...q.map(v=>v[0])),b0=Math.min(...q.map(v=>v[1])),z=q.map(([a,b,c])=>[a-a0,b-b0,c]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),w=Math.max(...z.map(v=>v[1])),k=String(w).padStart(2,'0')+z.join('|');if(k>best){best=k;B=z}}
   const k=g[0][2]+best;m.has(k)?m.get(k).n++:m.set(k,{n:1,z:B,c:g[0][2],i:gi})}
  return[...m.values()].sort((a,b)=>b.z.length-a.z.length).map(({n,z,c,i})=>li(i,n,dess(z,c))).join('')}
@@ -124,7 +128,7 @@ function isoP(t){const S=t?13:21,pl=t>0,w=pl?.72:1,d=pl?2:1,h=pl?2:.75,P=(x,y,z)
  if(t==3){const q=P(w/2,h,d/2),R=S*.62,y=q[1]-R*.95;o+=`<path d="M${q[0]-R} ${y}A${R} ${R} 0 0 0 ${q[0]+R} ${y}Z" fill="${B}" ${L}/><ellipse cx="${q[0]}" cy="${y}" rx="${R}" ry="${R*.42}" fill="${C}" ${L}/>`}
  const x0=-d*.866*S-2,x1=(w+.26)*.866*S+3,y0=-h*S-(t==3?S*.9:t?2:S*.3)-2,y1=(w+d)*.5*S+(t==4?S*.55:0)+4;return`<svg width="${(x1-x0).toFixed(0)}" height="${(y1-y0).toFixed(0)}" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1-x0).toFixed(1)} ${(y1-y0).toFixed(1)}" aria-hidden="true">${o}</svg>`}
 // explication affichée quand on touche une brique
-function expl(s,i){const g=s.g[i],n=g.length;if(s.ball)return i<2?"Petite brique avec un plot dessus et un plot sur le côté. Le plot de côté tient la plaque 2x2.":i<3?"Plaque à quatre plots, posée debout. Elle s'accroche aux plots de côté des deux petites 1x1.":s.ball=='cup'?"Plaque debout avec une coupelle, à placer vers le haut. Elle s'accroche à la plaque 2x2 et recevra la boule de la tête.":"Plaque debout avec une boule, à placer vers le bas. Elle s'accroche à la plaque 2x2 et s'emboîtera dans la coupelle du corps.";
+function expl(s,i){const g=s.g[i],n=g.length;if(s.ball)return i<2?"Petite brique avec un plot dessus et un plot sur le côté. Le plot de côté tient la 2x2 couchée.":i<3?"Une 2x2 orange ordinaire, la même que dans les autres couches. Couche-la : son creux s'emboîte sur les plots de côté des deux 1x1.":s.ball=='cup'?"Une 2x2 couchée avec une coupelle, à placer vers le haut. Elle s'emboîte sur la 2x2 précédente et recevra la boule de la tête.":"Une 2x2 couchée avec une boule, à placer vers le bas. Elle s'emboîte sur la 2x2 précédente et ira dans la coupelle du corps.";
  const pl=g.filter(e=>e[8]).length;
  if(g.some(e=>e[6]!=e[7]))return"Plots sur le dessus, dessous en biais. Le côté en biais dépasse dans le vide.";
  if(g.some(e=>e[4]!=e[5]))return pl?"Un plot d'un côté, une pente de l'autre. La pente descend vers l'extérieur de la pièce, comme sur la 3D.":"Petite pente, sans plot dessus. Vérifie son sens sur la 3D.";
@@ -132,10 +136,10 @@ function expl(s,i){const g=s.g[i],n=g.length;if(s.ball)return i<2?"Petite brique
  const R=g.map(e=>e[0]),C=g.map(e=>e[1]),q=(Math.max(...R)-Math.min(...R)+1)*(Math.max(...C)-Math.min(...C)+1);
  return q!=n?(n==3?"Brique en L, trois plots.":"Brique en T, quatre plots."):n==1?"La plus petite brique, un seul plot.":`Brique droite, ${n} plots.`}
 // nom d'une pièce, puis bande défilante dans l'ordre de pose, orientée comme sur le plan
-function nom(s,i){const g=s.g[i],c=NOM[g[0][2]];if(s.ball)return['1x1 à plot latéral','1x1 à plot latéral','plaque 2x2','plaque 2x2 à '+(s.ball=='cup'?'coupelle':'boule')][i]+', '+c;
+function nom(s,i){const g=s.g[i],c=NOM[g[0][2]];if(s.ball)return['1x1 à plot latéral','1x1 à plot latéral','2x2 à coucher sur le côté','2x2 à '+(s.ball=='cup'?'coupelle':'boule')][i]+', '+c;
  const R=g.map(e=>e[0]),C=g.map(e=>e[1]),a=Math.max(...R)-Math.min(...R)+1,b=Math.max(...C)-Math.min(...C)+1,t=Math.min(a,b)+'x'+Math.max(a,b);
  return(g.some(e=>e[6]!=e[7])?'pente inversée '+t:g.some(e=>e[4]!=e[5])?'pente '+t:a*b!=g.length?(g.length==3?'angle de 3':'T de 4'):g.every(e=>!e[8])?'lisse '+t:t)+', '+c}
-function bande(s){return order(s).map((i,j)=>{const g=s.g[i],a=Math.min(...g.map(e=>e[0])),b=Math.min(...g.map(e=>e[1]));return`<li><button data-k="${j+1}" aria-label="Brique ${j+1}, ${nom(s,i)}">${s.ball?isoP(i<2?0:i<3?2:s.ball=='cup'?3:4):dess(g.map(e=>[e[0]-a,e[1]-b,e[8]?1:e[4]!=e[5]?2:0]),g[0][2])}</button></li>`}).join('')}
+function bande(s){return order(s).map((i,j)=>{const g=s.g[i],a=Math.min(...g.map(e=>e[0])),b=Math.min(...g.map(e=>e[1]));return`<li><button data-k="${j+1}" aria-label="Brique ${j+1}, ${nom(s,i)}">${s.ball?(i==2?dess([[0,0,1],[0,1,1],[1,0,1],[1,1,1]],'O'):isoP(i<2?0:s.ball=='cup'?3:4)):dess(g.map(e=>[e[0]-a,e[1]-b,e[8]?1:e[4]!=e[5]?2:0]),g[0][2])}</button></li>`}).join('')}
 // --- progression : plots posés, trophées, décors
 const TOT=STEPS.map(s=>s.c.filter(e=>e[8]).length),ALL=TOT.reduce((a,b)=>a+b),NP=STEPS.reduce((a,s)=>a+s.g.length,0);
 const DECOR=[['Forêt','#1f6b38'],['Lagon','#0b6b78'],['Couchant','#a3452a'],['Nuit','#232a5c'],['Lave','#571a16'],['Bonbon','#a63a70'],['Or','#7d5c0c']];
